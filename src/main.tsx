@@ -1,0 +1,15 @@
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+
+const rootElement = document.getElementById("root");
+
+if (!rootElement) throw new Error("Root element not found");
+
+createRoot(rootElement).render(
+  <React.StrictMode>
+    <div style={{ width: "100%", height: "100vh" }}>
+      <App />
+    </div>
+  </React.StrictMode>
+);

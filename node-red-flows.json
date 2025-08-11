@@ -1,0 +1,165 @@
+[
+  {
+    "id": "react-integration-flow",
+    "label": "React 연동 플로우",
+    "nodes": [
+      {
+        "id": "threshold-input",
+        "type": "ui_slider",
+        "z": "react-integration-flow",
+        "name": "Warning 임계값",
+        "label": "Warning Threshold",
+        "tooltip": "경고 임계값을 설정하세요",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "value": 70,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "topic": "warn",
+        "order": 1,
+        "group": "Thresholds",
+        "x": 200,
+        "y": 100
+      },
+      {
+        "id": "fault-input",
+        "type": "ui_slider",
+        "z": "react-integration-flow",
+        "name": "Fault 임계값",
+        "label": "Fault Threshold",
+        "tooltip": "오류 임계값을 설정하세요",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "value": 90,
+        "width": "6",
+        "height": "1",
+        "passthru": true,
+        "topic": "fault",
+        "order": 2,
+        "group": "Thresholds",
+        "x": 200,
+        "y": 200
+      },
+      {
+        "id": "threshold-change-detector",
+        "type": "function",
+        "z": "react-integration-flow",
+        "name": "임계값 변경 감지",
+        "func": "// 임계값 변경을 감지하고 React 앱에 전달\nconst warn = msg.payload.warn || flow.get('warn') || 70;\nconst fault = msg.payload.fault || flow.get('fault') || 90;\n\n// 이전 값과 비교\nconst oldWarn = flow.get('warn') || 70;\nconst oldFault = flow.get('fault') || 90;\n\nif (warn !== oldWarn || fault !== oldFault) {\n    // 새 값 저장\n    flow.set('warn', warn);\n    flow.set('fault', fault);\n    \n    // React 앱에 규칙 변경 알림\n    msg.payload = {\n        rules: {\n            warn: warn,\n            fault: fault\n        },\n        threshold: {\n            warn: warn,\n            fault: fault\n        },\n        oldThreshold: {\n            warn: oldWarn,\n            fault: oldFault\n        }\n    };\n    \n    return msg;\n}\n\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 150
+      },
+      {
+        "id": "react-api-call",
+        "type": "http request",
+        "z": "react-integration-flow",
+        "name": "React 앱 API 호출",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://localhost:3000/node-red/rule-change",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "senderr": false,
+        "x": 600,
+        "y": 150
+      },
+      {
+        "id": "sensor-simulator",
+        "type": "inject",
+        "z": "react-integration-flow",
+        "name": "센서 데이터 시뮬레이션",
+        "props": [
+          {
+            "p": "payload"
+          }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 100,
+        "y": 300
+      },
+      {
+        "id": "sensor-data-generator",
+        "type": "function",
+        "z": "react-integration-flow",
+        "name": "센서 데이터 생성",
+        "func": "// 랜덤 센서 데이터 생성\nconst value = Math.random() * 100;\nconst warn = flow.get('warn') || 70;\nconst fault = flow.get('fault') || 90;\n\nlet status = 'normal';\nif (value >= fault) {\n    status = 'fault';\n} else if (value >= warn) {\n    status = 'alert';\n}\n\nmsg.payload = {\n    value: Math.round(value * 100) / 100,\n    status: status,\n    timestamp: Date.now()\n};\n\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 300,
+        "y": 300
+      },
+      {
+        "id": "status-display",
+        "type": "ui_text",
+        "z": "react-integration-flow",
+        "group": "Status",
+        "order": 1,
+        "width": "12",
+        "height": "4",
+        "name": "현재 상태",
+        "label": "현재 임계값 및 상태",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "x": 500,
+        "y": 300
+      },
+      {
+        "id": "threshold-display",
+        "type": "ui_text",
+        "z": "react-integration-flow",
+        "group": "Thresholds",
+        "order": 3,
+        "width": "12",
+        "height": "2",
+        "name": "임계값 표시",
+        "label": "현재 설정된 임계값",
+        "format": "Warning: {{flow.warn}}, Fault: {{flow.fault}}",
+        "layout": "row-spread",
+        "x": 500,
+        "y": 100
+      }
+    ],
+    "groups": [
+      {
+        "id": "Thresholds",
+        "title": "임계값 설정",
+        "order": 1,
+        "width": "6",
+        "height": "4",
+        "collapse": false,
+        "collapsed": false
+      },
+      {
+        "id": "Status",
+        "title": "상태 모니터링",
+        "order": 2,
+        "width": "6",
+        "height": "4",
+        "collapse": false,
+        "collapsed": false
+      }
+    ],
+    "configs": [],
+    "subflows": []
+  }
+]
